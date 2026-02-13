@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <title>English Trainer</title>
+  <style>
+    :root {
+      --yellow: #ffd600;
+      --yellow-light: #ffeb73;
+      --black: #111111;
+      --gray-bg: #f5f5f5;
+      --card-bg: #ffffff;
+      --error: #f8d7da;
+      --success: #d4edda;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: var(--gray-bg);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .app {
+      background: var(--card-bg);
+      padding: 24px 28px;
+      border-radius: 16px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.12);
+      max-width: 620px;
+      width: 100%;
+      border-top: 5px solid var(--black);
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 22px;
+      margin: 0 0 4px 0;
+      color: var(--black);
+    }
+
+    .logo-strip {
+      height: 8px;
+      width: 120px;
+      margin: 8px auto 0;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--black) 0,
+        var(--black) 16px,
+        var(--yellow) 16px,
+        var(--yellow) 32px
+      );
+      border-radius: 4px;
+    }
+
+    .mode-label {
+      font-size: 13px;
+      color: #555;
+      margin-top: 8px;
+    }
+
+    .mode-switch {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      margin-bottom: 12px;
+    }
+
+    .mode-switch button {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid #ccc;
+      background: #fafafa;
+      cursor: pointer;
+      font-size: 13px;
+      transition: background 0.2s, border-color 0.2s, color 0.2s;
+    }
+
+    .mode-switch button.active {
+      background: var(--yellow);
+      border-color: var(--black);
+      color: var(--black);
+      font-weight: bold;
+    }
+
+    .topic-filter {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+      font-size: 12px;
+    }
+
+    .topic-filter-label {
+      font-weight: bold;
+      margin-right: 4px;
+      font-size: 12px;
+    }
+
+    .topic-filter button {
+      padding: 4px 8px;
+      border-radius: 999px;
+      border: 1px solid #ccc;
+      background: #fafafa;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .topic-filter button.active {
+      background: var(--yellow-light);
+      border-color: var(--black);
+      font-weight: bold;
+    }
+
+    .question {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    button.option {
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      background: #fafafa;
+      cursor: pointer;
+      text-align: left;
+      font-size: 15px;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button.option:hover {
+      background: #fffbe6;
+      border-color: var(--yellow);
+    }
+
+    button.option.correct {
+      background: var(--success);
+      border-color: #28a745;
+    }
+
+    button.option.wrong {
+      background: var(--error);
+      border-color: #dc3545;
+    }
+
+    .input-wrapper {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .input-wrapper input {
+      flex: 1;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      font-size: 15px;
+    }
+
+    .input-wrapper button {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      background: var(--black);
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+    }
+
+    .status {
+      font-size: 14px;
+      margin-bottom: 6px;
+      min-height: 18px;
+    }
+
+    .status.level-result {
+      font-weight: bold;
+    }
+
+    .hint-toggle {
+      margin-bottom: 8px;
+    }
+
+    .hint-toggle button {
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid var(--black);
+      background: #fffdf0;
+      cursor: pointer;
+      font-size: 13px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .hint-toggle button::before {
+      content: "❓";
+    }
+
+    .hint {
+      font-size: 13px;
+      background: #fff8e1;
+      border-left: 3px solid var(--yellow);
+      padding: 8px 10px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      display: none;
+    }
+
+    .hint-title {
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 4px;
+    }
+
+    .score {
+      font-size: 14px;
+      color: #555;
+    }
+
+    button#nextBtn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: none;
+      background: var(--black);
+      color: #fff;
+      cursor: pointer;
+      font-size: 14px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    button#nextBtn:disabled {
+      background: #aaa;
+      cursor: not-allowed;
+    }
+
+    button#nextBtn::after {
+      content: "➜";
+      font-size: 14px;
+    }
+
+    .final-summary {
+      font-size: 14px;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="app-header">
+    <h1>English Trainer</h1>
+    <div class="logo-strip"></div>
+    <div class="mode-label" id="modeLabel">Режим: тест уровня (без подсказок)</div>
+  </div>
+
+  <div class="mode-switch">
+    <button id="modeTestBtn" class="active">Тест уровня</button>
+    <button id="modeTrainBtn">Обучение</button>
+  </div>
+
+  <div class="topic-filter" id="topicFilter" style="display:none;">
+    <span class="topic-filter-label">Тема:</span>
+    <button data-topic="all" class="active">Все</button>
+    <button data-topic="present_simple">Present Simple</button>
+    <button data-topic="present_continuous">Present Continuous</button>
+    <button data-topic="phrasal_verbs">Phrasal Verbs</button>
+    <button data-topic="past_simple">Past Simple</button>
+  </div>
+
+  <div class="question" id="question"></div>
+
+  <div class="options" id="options"></div>
+
+  <div class="input-wrapper" id="inputWrapper" style="display:none;">
+    <input id="answerInput" type="text" placeholder="Введите ответ">
+    <button id="checkInputBtn">Проверить</button>
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <div class="hint-toggle" id="hintToggle" style="display:none;">
+    <button id="showRuleBtn">Показать правило</button>
+  </div>
+  <div class="hint" id="hintBox">
+    <div class="hint-title" id="hintTitle"></div>
+    <div class="hint-text" id="hintText"></div>
+  </div>
+
+  <div class="controls">
+    <div class="score" id="score"></div>
+    <button id="nextBtn" disabled>Next</button>
+  </div>
+
+  <div class="final-summary" id="finalSummary"></div>
+</div>
+
+<!-- Подключаем файл с вопросами -->
+<script src="questions.js"></script>
+
+<script>
+  // ===== Состояние =====
+  let mode = "levelTest"; // "levelTest" | "training"
+  let currentTopic = "all"; // для обучения
+  let currentQuestions = levelTestQuestions.slice();
+  let currentIndex = 0;
+  let answered = false;
+  let score = 0;
+  let maxPossibleScore = calcMaxScore(currentQuestions);
+
+  const modeLabel   = document.getElementById("modeLabel");
+  const modeTestBtn = document.getElementById("modeTestBtn");
+  const modeTrainBtn= document.getElementById("modeTrainBtn");
+  const topicFilter = document.getElementById("topicFilter");
+
+  const questionEl   = document.getElementById("question");
+  const optionsEl    = document.getElementById("options");
+  const statusEl     = document.getElementById("status");
+  const scoreEl      = document.getElementById("score");
+  const nextBtn      = document.getElementById("nextBtn");
+  const inputWrapper = document.getElementById("inputWrapper");
+  const answerInput  = document.getElementById("answerInput");
+  const checkInputBtn= document.getElementById("checkInputBtn");
+  const hintToggle   = document.getElementById("hintToggle");
+  const showRuleBtn  = document.getElementById("showRuleBtn");
+  const hintBox      = document.getElementById("hintBox");
+  const hintTitle    = document.getElementById("hintTitle");
+  const hintText     = document.getElementById("hintText");
+  const finalSummary = document.getElementById("finalSummary");
+
+  function resetHint() {
+    hintBox.style.display = "none";
+    hintTitle.textContent = "";
+    hintText.textContent = "";
+    hintToggle.style.display = "none";
+  }
+
+  function shuffle(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+  }
+
+  function calcMaxScore(questions) {
+    return questions.reduce((sum, q) => sum + (q.points || 1), 0);
+  }
+
+  function getTrainingQuestionsForTopic(topic) {
+    let pool = trainingQuestions;
+    if (topic !== "all") {
+      pool = pool.filter(q => q.topic === topic);
+    }
+    pool = shuffle(pool.slice());
+    const count = Math.min(20, pool.length); // до 20 вопросов за сессию
+    return pool.slice(0, count);
+  }
+
+  function renderQuestion() {
+    const q = currentQuestions[currentIndex];
+    if (!q) return;
+
+    answered = false;
+    questionEl.textContent = q.text;
+    optionsEl.innerHTML = "";
+    statusEl.textContent = "";
+    finalSummary.textContent = "";
+    inputWrapper.style.display = "none";
+    answerInput.value = "";
+    nextBtn.disabled = true;
+    resetHint();
+
+    if (q.type === "choice") {
+      q.options.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "option";
+        btn.textContent = opt;
+        btn.onclick = () => selectChoiceAnswer(i);
+        optionsEl.appendChild(btn);
+      });
+    } else if (q.type === "input") {
+      inputWrapper.style.display = "flex";
+    }
+
+    scoreEl.textContent = `Вопрос ${currentIndex + 1}/${currentQuestions.length} · Баллы: ${score}`;
+  }
+
+  function selectChoiceAnswer(index) {
+    if (answered) return;
+    answered = true;
+    const q = currentQuestions[currentIndex];
+    const buttons = optionsEl.querySelectorAll("button");
+
+    buttons.forEach((b, i) => {
+      if (i === q.correct) b.classList.add("correct");
+      if (i === index && i !== q.correct) b.classList.add("wrong");
+      b.disabled = true;
+    });
+
+    if (index === q.correct) {
+      statusEl.textContent = "Верно! 👍";
+      score += q.points || 1;
+    } else {
+      statusEl.textContent =
+        mode === "levelTest" ? "Неверно." : "Неверно. Посмотри правильный вариант или правило.";
+      if (mode === "training" && q.ruleId && rules[q.ruleId]) {
+        hintToggle.style.display = "block";
+      }
+    }
+
+    scoreEl.textContent = `Вопрос ${currentIndex + 1}/${currentQuestions.length} · Баллы: ${score}`;
+    nextBtn.disabled = false;
+  }
+
+  function checkInputAnswer() {
+    if (answered) return;
+    const q = currentQuestions[currentIndex];
+    const userRaw = answerInput.value.trim();
+    if (!userRaw) {
+      statusEl.textContent = "Введи ответ :)";
+      return;
+    }
+    const user = userRaw.toLowerCase();
+    const correctList = (q.correctAnswers || []).map(a => a.toLowerCase());
+    answered = true;
+
+    if (correctList.includes(user)) {
+      statusEl.textContent = "Верно! 👍";
+      score += q.points || 1;
+    } else {
+      const example = q.correctAnswers && q.correctAnswers[0]
+        ? ` Например: "${q.correctAnswers[0]}".`
+        : "";
+      statusEl.textContent = "Неверно." + (mode === "training" ? example : "");
+      if (mode === "training" && q.ruleId && rules[q.ruleId]) {
+        hintToggle.style.display = "block";
+      }
+    }
+
+    scoreEl.textContent = `Вопрос ${currentIndex + 1}/${currentQuestions.length} · Баллы: ${score}`;
+    nextBtn.disabled = false;
+  }
+
+  checkInputBtn.addEventListener("click", checkInputAnswer);
+
+  showRuleBtn.addEventListener("click", () => {
+    const q = currentQuestions[currentIndex];
+    if (!q || !q.ruleId || !rules[q.ruleId]) return;
+    const rule = rules[q.ruleId];
+    hintTitle.textContent = rule.title;
+    hintText.textContent = rule.text;
+    hintBox.style.display = "block";
+  });
+
+  function showLevelResult() {
+    const percent = Math.round((score / maxPossibleScore) * 100);
+    let levelText = "";
+    if (percent < 40) levelText = "Уровень ближе к A1 (Beginner).";
+    else if (percent < 70) levelText = "Уровень ближе к A2 (Elementary).";
+    else levelText = "Уровень ближе к Pre‑Intermediate (B1-).";
+
+    questionEl.textContent = "Тест уровня завершён!";
+    optionsEl.innerHTML = "";
+    inputWrapper.style.display = "none";
+    resetHint();
+    finalSummary.innerHTML =
+      `Результат: ${score} баллов из ${maxPossibleScore} (${percent}%).<br>` +
+      `<span class="status level-result">${levelText}</span>`;
+    nextBtn.disabled = true;
+  }
+
+  nextBtn.addEventListener("click", () => {
+    currentIndex++;
+    if (currentIndex >= currentQuestions.length) {
+      if (mode === "levelTest") {
+        showLevelResult();
+      } else {
+        questionEl.textContent = "Тренировка завершена!";
+        optionsEl.innerHTML = "";
+        inputWrapper.style.display = "none";
+        resetHint();
+        finalSummary.textContent =
+          `Итог: ${score} правильных ответов из ${currentQuestions.length}.`;
+        nextBtn.disabled = true;
+      }
+    } else {
+      renderQuestion();
+    }
+  });
+
+  function switchMode(newMode) {
+    if (mode === newMode) return;
+    mode = newMode;
+    modeTestBtn.classList.toggle("active", mode === "levelTest");
+    modeTrainBtn.classList.toggle("active", mode === "training");
+    modeLabel.textContent =
+      mode === "levelTest"
+        ? "Режим: тест уровня (без подсказок)"
+        : "Режим: обучение (с подсказками)";
+    topicFilter.style.display = mode === "training" ? "flex" : "none";
+
+    score = 0;
+    currentIndex = 0;
+    finalSummary.textContent = "";
+    resetHint();
+
+    if (mode === "levelTest") {
+      currentQuestions = levelTestQuestions.slice();
+      maxPossibleScore = calcMaxScore(currentQuestions);
+    } else {
+      currentQuestions = getTrainingQuestionsForTopic(currentTopic);
+      maxPossibleScore = calcMaxScore(currentQuestions);
+    }
+    renderQuestion();
+  }
+
+  modeTestBtn.addEventListener("click", () => switchMode("levelTest"));
+  modeTrainBtn.addEventListener("click", () => switchMode("training"));
+
+  topicFilter.addEventListener("click", (e) => {
+    if (e.target.tagName !== "BUTTON") return;
+    const topic = e.target.dataset.topic;
+    if (!topic) return;
+    currentTopic = topic;
+
+    topicFilter.querySelectorAll("button").forEach(btn =>
+      btn.classList.toggle("active", btn.dataset.topic === topic)
+    );
+
+    if (mode === "training") {
+      score = 0;
+      currentIndex = 0;
+      finalSummary.textContent = "";
+      resetHint();
+      currentQuestions = getTrainingQuestionsForTopic(currentTopic);
+      maxPossibleScore = calcMaxScore(currentQuestions);
+      renderQuestion();
+    }
+  });
+
+  // старт
+  renderQuestion();
+</script>
+</body>
+</html>
